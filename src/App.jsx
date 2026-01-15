@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import './index.css';
 import Sidebar from './components/layout/Sidebar';
 import MobileHeader from './components/layout/MobileHeader';
 import ChatSidebar from './components/ChatSidebar';
@@ -28,7 +29,7 @@ const App = () => {
     const [selectedMonth, setSelectedMonth] = useState(new Date().toISOString().substring(0, 7));
 
     const [manualEntry, setManualEntry] = useState({
-        description: '', amount: '', category: 'Outros', date: new Date().toISOString().substring(0, 10), type: 'expense'
+        description: '', amount: '', category: 'Outros', date: new Date().toISOString().substring(0, 10), type: 'expense', cobranca: 'unica'
     });
 
     const [newGoal, setNewGoal] = useState({
@@ -125,9 +126,62 @@ const App = () => {
     const addManualEntry = (e) => {
         e.preventDefault();
         if (!manualEntry.description || !manualEntry.amount) return;
+
         const finalAmount = parseCurrency(manualEntry.amount);
-        setTransactions([{ ...manualEntry, id: Date.now(), amount: finalAmount }, ...transactions]);
-        setManualEntry({ ...manualEntry, description: '', amount: '' });
+
+        // Ensure date corresponds to the selected month (Start Date)
+        const today = new Date();
+        const currentYearMonth = today.toISOString().substring(0, 7);
+        let startDateStr = today.toISOString().substring(0, 10);
+
+        if (selectedMonth !== currentYearMonth) {
+            startDateStr = `${selectedMonth}-01`;
+        }
+
+        const newTransactions = [];
+
+        if (manualEntry.cobranca === 'fixa' && manualEntry.recurrenceEnd) {
+            // Parse start date string manually to create a Local Date object
+            const [startYear, startMonth, startDay] = startDateStr.split('-').map(Number);
+            let currentDate = new Date(startYear, startMonth - 1, startDay);
+
+            // Force strict parsing for recurrenceEnd (YYYY-MM)
+            const [endYear, endMonth] = manualEntry.recurrenceEnd.split('-').map(Number);
+            const endDate = new Date(endYear, endMonth - 1, 1); // 1st day of end month
+
+            // Loop while currentDate year/month <= endDate year/month
+            while (
+                currentDate.getFullYear() < endDate.getFullYear() ||
+                (currentDate.getFullYear() === endDate.getFullYear() && currentDate.getMonth() <= endDate.getMonth())
+            ) {
+                // Format date manually: YYYY-MM-DD
+                const y = currentDate.getFullYear();
+                const m = String(currentDate.getMonth() + 1).padStart(2, '0');
+                const d = String(currentDate.getDate()).padStart(2, '0');
+                const dateStr = `${y}-${m}-${d}`;
+
+                newTransactions.push({
+                    ...manualEntry,
+                    date: dateStr,
+                    id: `${Date.now()}-${Math.random()}`,
+                    amount: finalAmount
+                });
+
+                // Increment month
+                currentDate.setMonth(currentDate.getMonth() + 1);
+            }
+        } else {
+            // Single transaction
+            newTransactions.push({
+                ...manualEntry,
+                date: startDateStr,
+                id: Date.now(),
+                amount: finalAmount
+            });
+        }
+
+        setTransactions([...newTransactions, ...transactions]);
+        setManualEntry({ ...manualEntry, description: '', amount: '', recurrenceEnd: '' });
     };
 
     const addGoal = (e) => {

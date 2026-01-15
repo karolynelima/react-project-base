@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ChevronLeft, ChevronRight, RefreshCw, Plus, ArrowUpCircle, ArrowDownCircle, Trash2, Flag, Landmark } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RefreshCw, Plus, ArrowUpCircle, ArrowDownCircle, Trash2, Flag, Landmark, CalendarDays } from 'lucide-react';
 import { CONFIG } from '../../config/constants';
 import { parseCurrency } from '../../utils/formatters';
 
@@ -16,6 +16,13 @@ const DashboardView = ({
     setTransactions,
     transactions // Need raw transactions to filter for delete
 }) => {
+
+    const formatMonthDate = (dateStr) => {
+        if (!dateStr) return '';
+        const [year, month] = dateStr.split('-');
+        const date = new Date(year, month - 1);
+        return new Intl.DateTimeFormat('pt-PT', { month: 'long', year: 'numeric' }).format(date);
+    };
 
     return (
         <div className="space-y-6 pb-10">
@@ -56,7 +63,7 @@ const DashboardView = ({
                 {/* Manual Entry Form */}
                 <div className="bg-white p-6 rounded-[32px] border border-slate-200 shadow-sm">
                     <h3 className="text-sm font-black mb-4 flex items-center gap-2 text-slate-800 uppercase tracking-tighter">
-                        <Plus className="w-4 h-4 text-indigo-500 font-black" /> Novo Registo
+                        <Plus className="w-4 h-4 text-indigo-500 font-black" /> Novo Registro
                     </h3>
                     <form onSubmit={addManualEntry} className="space-y-3 font-black">
                         <div className="grid grid-cols-2 gap-2 p-1 bg-slate-50 rounded-xl font-black">
@@ -70,6 +77,38 @@ const DashboardView = ({
                                 {CONFIG.CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                             </select>
                         </div>
+                        <div className="grid grid-cols-2 gap-2 p-1 bg-slate-50 rounded-xl font-black">
+                            <button type="button" onClick={() => setManualEntry({ ...manualEntry, cobranca: 'fixa' })} className={`py-2 rounded-lg text-[9px] font-black uppercase transition-all ${manualEntry.cobranca === 'fixa' ? 'bg-amber-600 text-white shadow-md' : 'text-slate-400'}`}>Fixa</button>
+                            <button type="button" onClick={() => setManualEntry({ ...manualEntry, cobranca: 'unica' })} className={`py-2 rounded-lg text-[9px] font-black uppercase transition-all ${manualEntry.cobranca === 'unica' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400'}`}>Única</button>
+                        </div>
+
+                        {manualEntry.cobranca === 'fixa' && (
+                            <div className="animate-fade-in mt-2">
+                                <div className="flex items-center gap-3 bg-white border border-slate-200 px-4 py-3 rounded-2xl shadow-sm focus-within:ring-2 focus-within:ring-slate-200 transition-all group">
+                                    <CalendarDays className="w-4 h-4 text-slate-400" />
+                                    <div className="relative flex-1">
+                                        <input
+                                            type="month"
+                                            className="w-full bg-transparent text-xs font-black outline-none text-transparent z-10 relative"
+                                            style={{ colorScheme: 'light' }}
+                                            value={manualEntry.recurrenceEnd || ''}
+                                            onChange={(e) => setManualEntry({ ...manualEntry, recurrenceEnd: e.target.value })}
+                                        />
+                                        {!manualEntry.recurrenceEnd && (
+                                            <div className="absolute inset-0 flex items-center pointer-events-none">
+                                                <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Mês/Ano</span>
+                                            </div>
+                                        )}
+                                        {manualEntry.recurrenceEnd && (
+                                            <div className="absolute inset-0 flex items-center pointer-events-none bg-white">
+                                                <span className="text-xs font-black text-slate-700 uppercase">{formatMonthDate(manualEntry.recurrenceEnd)}</span>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
                         <button type="submit" className="w-full py-4 bg-slate-900 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-indigo-600 transition-all">Guardar</button>
                     </form>
                 </div>
