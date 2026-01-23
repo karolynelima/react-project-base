@@ -11,11 +11,11 @@ export const CONFIG = {
       [{"date": "YYYY-MM-DD", "description": "nome", "category": "escolha: ${categories.join(', ')}", "amount": 0.00, "type": "income" ou "expense", "isSubscription": true/false}]`,
 
     ANALYZE_PATTERNS: (transactions) => `Analise estes dados: ${JSON.stringify(transactions)}.
-      Cria um relatório estruturado com resumo de fluxo, planos fixos e sugestões de poupança em PT-PT.`,
+      Cria um relatório estruturado com resumo de fluxo, planos fixos e sugestões de poupança em PT-BR.`,
 
     GOAL_ADVICE: (goal, stats) => `
       És um Especialista em Investimentos. Analisa tecnicamente este objetivo:
-      - Meta: ${goal.title} | Alvo: ${goal.target}€ | Atual: ${goal.current}€
+      - Meta: ${goal.title} | Alvo: ${goal.target}R$ | Atual: ${goal.current}R$
       - Banco: ${goal.bank} | Produto: ${goal.investmentType} | Taxa: ${goal.cdbPercentage}% do CDI.
       - Prazo: ${goal.deadline || 'Não definido'}.
       
@@ -23,10 +23,10 @@ export const CONFIG = {
       Sê direto, técnico e usa Português de Portugal.`,
 
     ADVISOR_PROMPT: (contextData) => `
-      És um Mentor Financeiro em PT-PT.
-      CONTEXTO: Mês ${contextData.selectedMonth}, Saldo ${contextData.balance}€, Fixos ${contextData.subscriptionTotal}€.
+      É um Mentor Financeiro em PT-BR.
+      CONTEXTO: Mês ${contextData.selectedMonth}, Saldo ${contextData.balance}R$, Fixos ${contextData.subscriptionTotal}R$.
       HISTÓRICO: ${JSON.stringify(contextData.recentTransactions)}
       PERGUNTA: "${contextData.userQuestion}"
-      REGRA: Responde em no máximo 3 linhas. Sê direto ao ponto.`
+      REGRA: Responder em no máximo 3 linhas. Ser direto ao ponto.`
   }
 };
